@@ -161,12 +161,12 @@
   /* ---------- Фото ---------- */
   .photo-frame{
     flex: 0 0 auto;
-    width: 30cqw;
-    height: 30cqw;
-    min-width: 92px;
-    min-height: 92px;
-    max-width: 150px;
-    max-height: 150px;
+    width: 34cqw;
+    height: 34cqw;
+    min-width: 100px;
+    min-height: 100px;
+    max-width: 170px;
+    max-height: 170px;
     border-radius: 50%;
     border: 2px dashed #f2a9c3;
     background-color: rgba(255,255,255,.6);
@@ -179,16 +179,16 @@
     justify-content: center;
     cursor: pointer;
     color: #cf7b9c;
-    transition: transform .25s, border-color .25s, background-color .25s, box-shadow .25s;
+    transition: transform .3s ease, border-color .3s ease, background-color .3s ease, box-shadow .3s ease;
   }
   .photo-frame:hover{
-    transform: scale(1.04);
+    transform: scale(1.05);
     border-color: #e4739b;
     background-color: #fff;
   }
   .photo-frame .plus{
-    font-size: 22px;
-    font-size: clamp(16px, 5.5cqw, 28px);
+    font-size: 24px;
+    font-size: clamp(18px, 5.5cqw, 30px);
     line-height: 1;
   }
   .photo-frame .lbl{
@@ -196,13 +196,23 @@
     font-size: clamp(8px, 2.6cqw, 12px);
     letter-spacing: .06em;
   }
+  
+  /* Появление фото */
   .photo-frame.has-photo{
     border-style: solid;
     border-color: #ffffff;
-    box-shadow: 0 8px 22px rgba(200,100,140,.35);
+    box-shadow: 0 8px 22px rgba(200,100,140,.4);
+    /* Указываем имя файла с картинкой */
+    background-image: url('photo.jpg'); 
+    transform: scale(1.05); /* Чуть увеличиваем при появлении */
   }
+  
+  /* Скрываем плюсик и текст после клика */
   .photo-frame.has-photo .plus,
   .photo-frame.has-photo .lbl{ display: none; }
+  
+  /* Скрываем подсказку после клика */
+  .photo-frame.has-photo + .hint { opacity: 0; visibility: hidden; }
 
   /* ---------- Навигация ---------- */
   .nav{
@@ -284,7 +294,7 @@
         <!-- 2. Приятные слова -->
         <section class="page">
           <h2>Сашенька, привет!</h2>
-          <p>Ты — самое нежное, что случилось со мной. С тобой даже самый обычный вторник становится тёплым и светлым.</p>
+          <p>Ты - самое нежное, что случилось со мной. С тобой даже самый худший день становится тёплым и светлым.</p>
         </section>
 
         <!-- 3. Пожелания -->
@@ -296,11 +306,10 @@
         <!-- 4. Фото -->
         <section class="page photo">
           <h2>Наше фото</h2>
-          <div class="photo-frame" id="photoFrame" role="button" tabindex="0">
-            <span class="plus">＋</span>
-            <span class="lbl">добавить</span>
+          <!-- Кликабельный кружок -->
+          <div class="photo-frame" id="photoFrame" role="button" tabindex="0" aria-label="Показать фото">
+            <span class="lbl">Click</span>
           </div>
-          <input type="file" id="fileInput" accept="image/*" hidden>
           <p class="hint">нажми на кружок</p>
         </section>
 
@@ -324,7 +333,6 @@
   const prevBtn    = document.getElementById('prev');
   const nextBtn    = document.getElementById('next');
   const photoFrame = document.getElementById('photoFrame');
-  const fileInput  = document.getElementById('fileInput');
 
   const PERSP = 'perspective(1400px)';
   const total = pages.length;
@@ -421,26 +429,18 @@
     }
   }, { passive: true });
 
-  /* ---------- Добавление фото ---------- */
-  function openPicker(e) {
-    e.stopPropagation();
-    fileInput.click();
+  /* ---------- Появление фото по клику ---------- */
+  function revealPhoto(e) {
+    e.stopPropagation(); // Чтобы клик по фото не перелистывал открытку
+    photoFrame.classList.add('has-photo');
   }
-  photoFrame.addEventListener('click', openPicker);
+  
+  photoFrame.addEventListener('click', revealPhoto);
   photoFrame.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' || e.key === ' ') openPicker(e);
-  });
-
-  fileInput.addEventListener('change', function () {
-    const file = fileInput.files && fileInput.files[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = function (ev) {
-      photoFrame.style.backgroundImage = 'url(' + ev.target.result + ')';
-      photoFrame.classList.add('has-photo');
-    };
-    reader.readAsDataURL(file);
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      revealPhoto(e);
+    }
   });
 
   /* ---------- Фоновые сердечки ---------- */
